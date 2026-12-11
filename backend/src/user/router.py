@@ -28,3 +28,22 @@ async def get_my_profile(current_user:UserModel= Depends(is_authenticated),db:Se
 @user_routes.get("/search",response_model=List[UserResponseSchema])
 async def search(query: str,main_user : UserModel = Depends(is_authenticated),db:Session = Depends(get_db)):
     return controller.search(query,main_user,db)
+
+@user_routes.get("/google/login")
+def google_login():
+    return controller.google_login()
+
+
+@user_routes.get("/google/callback")
+def google_callback(
+    request: Request,
+    code: str,
+    state: str,
+    db: Session = Depends(get_db)
+):
+    return controller.google_callback(
+        request=request,
+        code=code,
+        state=state,
+        db=db
+    )

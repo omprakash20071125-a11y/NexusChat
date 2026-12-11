@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>NexusChat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee+Hairline&family=Varela+Round&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EFFEE7; --panel:#FFFFFF; --panel-2:#E9F8E1; --panel-3:#E4F2DC; --line:#CBC7AD;
+  --ink:#131E11; --ink-2:#494734; --ink-3:#7B7861;
+  --accent:#006A65; --accent-hover:#00696B; --accent-ink:#FFFFFF; --accent-soft:#8DF0E9;
+  --yellow:#F8ED43; --yellow-ink:#353200;
+  --mine:#006A65; --mine-ink:#FFFFFF; --theirs:#FFFFFF;
+  --ok:#006A65; --bad:#BA1A1A;
+  --r-xl:24px; --r-lg:18px; --r-md:12px; --r:10px;
+  --display:"Bungee Hairline",ui-sans-serif,sans-serif;
+  --body:"Varela Round",ui-rounded,system-ui,sans-serif;
+  --mono:"Spline Sans Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0B1609; --panel:#131E11; --panel-2:#172314; --panel-3:#212D1E; --line:#494734;
+  --ink:#D8E7D0; --ink-2:#CBC7AD; --ink-3:#95917A;
+  --accent:#73D7D0; --accent-hover:#8DF0E9; --accent-ink:#003734; --accent-soft:#00837D;
+  --mine:#00837D; --mine-ink:#F3FFFD; --theirs:#212D1E;
+  --ok:#73D7D0; --bad:#FFB4AB; color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{height:100dvh;background:var(--bg);color:var(--ink);font:14px/20px var(--body);display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--yellow);color:var(--yellow-ink)}
+.hidden{display:none!important}
+svg.lucide{width:18px;height:18px;stroke-width:2}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--ink-2)}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-mark{width:36px;height:36px;border-radius:var(--r-md);background:var(--yellow);border:1px solid var(--line);display:inline-grid;place-items:center;flex:none}
+.wordmark{font:400 20px/1 var(--display);letter-spacing:3px}
+.wordmark.big{font-size:32px;line-height:40px;letter-spacing:4px}
+.status-pill{display:flex;align-items:center;gap:7px;font:500 11px var(--mono);letter-spacing:.4px;text-transform:uppercase;color:var(--ink-2);padding:5px 10px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot.on{background:var(--ok)} .dot.off{background:var(--bad);animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.badge{font:500 11px var(--mono);color:var(--yellow-ink);background:var(--yellow);padding:4px 10px;border-radius:99px}
+.icon-btn{width:36px;height:36px;border-radius:var(--r);display:grid;place-items:center;color:var(--ink-2);transition:background .1s ease-out}
+.icon-btn:hover{background:var(--panel-2);color:var(--ink)}
+.icon-btn.accent{background:var(--yellow);color:var(--yellow-ink);border:1px solid var(--line)}
+.icon-btn.accent svg{width:20px;height:20px;stroke-width:2.5}
+
+#app-container{flex:1;display:flex;min-height:0}
+
+/* auth */
+#auth-view{flex:1;overflow-y:auto;position:relative;display:flex;align-items:center;justify-content:center;padding:80px 24px 32px}
+.auth-wrap{width:100%;max-width:448px;display:flex;flex-direction:column;gap:24px;margin:auto}
+.auth-head{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.auth-brand{display:inline-flex;align-items:center;gap:8px}
+.auth-brand .brand-mark{width:40px;height:40px}
+.auth-head h1{font:400 24px/32px var(--body);letter-spacing:-.25px;margin:4px 0 0}
+.auth-head p{margin:0}
+.auth-card{padding:32px;border-radius:var(--r-xl);background:var(--panel);border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05);display:flex;flex-direction:column;gap:24px}
+#auth-form{display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.lbl,.field>label{font-size:14px;letter-spacing:.25px;color:var(--ink)}
+.input-wrap{position:relative;display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:0 12px 0 14px;transition:border-color .1s ease-out,box-shadow .1s ease-out}
+.input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.input-wrap>svg{color:var(--ink-2);flex:none}
+.input-wrap input{flex:1;border:0;background:transparent;padding:10px 0;outline:none;min-width:0;font-size:14px}
+.input-wrap input::placeholder{color:var(--ink-2);opacity:.8}
+.peek{color:var(--ink-2);display:grid;padding:6px;border-radius:99px}
+.peek:hover{background:var(--panel-2);color:var(--ink)}
+.plain{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;outline:none}
+.plain:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:var(--r);font-size:14px;letter-spacing:.25px;transition:background .1s ease-out}
+.btn.primary{background:var(--accent);color:var(--accent-ink);margin-top:4px} .btn.primary:hover{background:var(--accent-hover)}
+.btn.soft,.btn.ghost{background:var(--panel-2);border:1px solid var(--line);color:var(--ink);padding:10px 16px} .btn.soft:hover,.btn.ghost:hover{background:var(--panel-3)}
+.btn.danger{background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--bad);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+.btn.wide{width:100%} .btn.sm{padding:9px 14px;margin:0}
+.or{display:flex;align-items:center;gap:16px;color:var(--ink-2);font:500 11px/16px var(--mono);letter-spacing:.4px;margin-bottom:24px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.switch{text-align:center;margin:0}
+.link{color:var(--accent);letter-spacing:.25px} .link:hover{text-decoration:underline}
+
+/* dashboard */
+#dashboard-view{flex:1;display:flex;min-height:0}
+.sidebar{position:relative;width:320px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.me-row{display:flex;align-items:center;gap:12px;padding:16px}
+.me-info{flex:1;min-width:0}
+.me-name{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.online{font:500 11px var(--mono);color:var(--ok);display:flex;align-items:center;gap:6px;text-transform:uppercase}
+.avatar{width:40px;height:40px;flex:none;border-radius:var(--r-md);display:grid;place-items:center;font:16px var(--body);background:var(--accent-soft);color:var(--accent)}
+.avatar.lg{width:42px;height:42px}
+.search{margin:0 16px 10px;display:flex;align-items:center;gap:8px;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:0 12px;color:var(--ink-2)}
+.search input{flex:1;border:0;background:transparent;padding:9px 0;outline:none;color:var(--ink)}
+.conv-list{flex:1;overflow-y:auto;padding:4px 8px 12px}
+.conv{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--r-md);cursor:pointer;width:100%;text-align:left;transition:background .1s ease-out}
+.conv:hover{background:var(--panel-2)}
+.conv.active{background:var(--panel-3);box-shadow:inset 3px 0 0 var(--accent)}
+.conv-text{min-width:0;flex:1}
+.conv-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.conv-kind{font:500 11px var(--mono);color:var(--ink-3);display:flex;align-items:center;gap:5px}
+.conv-kind svg{width:13px;height:13px}
+.empty-small{text-align:center;color:var(--ink-3);padding:32px 12px}
+.fab{display:none}
+
+.chat{flex:1;display:flex;flex-direction:column;min-width:0}
+.no-chat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;gap:8px}
+.no-chat h2{font:400 32px/40px var(--display);letter-spacing:1px;margin:8px 0 0}
+.no-chat p{max-width:34ch;margin:0 0 12px}
+.no-chat-icon{width:72px;height:72px;border-radius:var(--r-lg);display:grid;place-items:center;background:var(--yellow);color:var(--yellow-ink);border:1px solid var(--line)}
+.no-chat-icon svg{width:32px;height:32px}
+.room{flex:1;display:flex;flex-direction:column;min-height:0}
+.room-head{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.room-meta{flex:1;min-width:0}
+.room-meta h3{margin:0;font:400 18px/24px var(--body)}
+.room-meta p{margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{display:none}
+.feed{flex:1;overflow-y:auto;padding:24px clamp(16px,4vw,48px);display:flex;flex-direction:column;gap:2px}
+.day{align-self:center;font:500 11px var(--mono);letter-spacing:.4px;color:var(--ink-2);background:var(--panel);border:1px solid var(--line);padding:3px 12px;border-radius:99px;margin:14px 0 8px}
+.msg{display:flex;flex-direction:column;max-width:min(560px,78%);align-self:flex-start;animation:pop .22s cubic-bezier(.2,0,0,1)}
+.msg.me{align-self:flex-end;align-items:flex-end}
+.msg .who{font-size:12px;color:var(--ink-3);margin:10px 4px 3px}
+.bubble{padding:9px 14px;background:var(--theirs);border:1px solid var(--line);border-radius:18px 18px 18px 4px;word-wrap:break-word;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.me .bubble{background:var(--mine);color:var(--mine-ink);border-color:transparent;border-radius:18px 18px 4px 18px}
+.msg.cont .who{display:none} .msg.cont{margin-top:1px}
+.time{font:11px var(--mono);color:var(--ink-3);margin:3px 6px 0}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.composer{display:flex;gap:10px;padding:14px 20px 18px;background:var(--panel);border-top:1px solid var(--line)}
+.composer input{flex:1;min-width:0;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;outline:none}
+.composer input:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.send{width:46px;height:46px;flex:none;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.send:hover{background:var(--accent-hover)}
+
+/* modals */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(3px);display:grid;place-items:center;padding:16px;z-index:50}
+.sheet{width:min(448px,100%);max-height:100%;overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-xl);padding:32px;animation:pop .22s cubic-bezier(.2,0,0,1)}
+.sheet h3{font:400 24px/32px var(--body);margin:0 0 20px}
+.sheet form{display:flex;flex-direction:column;gap:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.seg input{position:absolute;opacity:0}
+.seg label{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel-2);cursor:pointer;color:var(--ink-2)}
+.seg input:checked+label{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.seg input:focus-visible+label{outline:2px solid var(--accent)}
+.sheet .field{margin-bottom:12px}
+.inline{display:flex;gap:8px}
+.row-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.row-btns.stack{flex-direction:column;border-top:1px solid var(--line);padding-top:16px}
+.members{max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.member{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r);background:var(--panel-2);border:1px solid var(--line)}
+.member .avatar{width:32px;height:32px;font-size:13px}
+.member-text{flex:1;min-width:0}
+.member-text small{display:block;color:var(--ink-3);font:11px var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.you{color:var(--accent)}
+.remove{font-size:12px;color:var(--bad);padding:5px 10px;border-radius:8px;border:1px solid color-mix(in srgb,var(--bad) 30%,transparent)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:10px;padding:11px 18px;border-radius:var(--r);background:#283424;color:#E7F5DE;transition:.22s cubic-bezier(.2,0,0,1);z-index:60;max-width:90vw}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast #toast-icon{color:#8DF0E9;display:grid} .toast.error #toast-icon{color:#FFB4AB}
+
+/* landing */
+#landing-view{flex:1;overflow-y:auto;position:relative}
+.land{max-width:1120px;margin:0 auto;padding:48px 24px 32px;display:flex;flex-direction:column;gap:72px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-top:16px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 11px var(--mono);letter-spacing:.4px;text-transform:uppercase;color:var(--yellow-ink);background:var(--yellow);padding:5px 12px;border-radius:99px}
+.hero h1{font:400 clamp(44px,7vw,84px)/1 var(--display);letter-spacing:2px;margin:18px 0 16px;word-break:break-word}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{font-size:18px;line-height:28px;color:var(--ink-2);max-width:46ch;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.cta .btn{padding:14px 26px;font-size:15px;margin:0}
+.cta .btn.primary svg,.cta .btn.soft svg{width:18px;height:18px}
+.hero-note{margin-top:18px;font:500 11px var(--mono);color:var(--ink-3);letter-spacing:.4px;display:flex;gap:16px;flex-wrap:wrap}
+.hero-note span{display:inline-flex;align-items:center;gap:6px}
+.hero-note svg{width:14px;height:14px;color:var(--ok)}
+.mock-wrap{position:relative;display:grid;place-items:center;padding:24px}
+.mock-wrap::before{content:"";position:absolute;inset:8% 4% 4% 12%;background:var(--yellow);border-radius:36px;transform:rotate(5deg);opacity:.9}
+.mock{position:relative;width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:0 18px 40px rgba(0,0,0,.18);overflow:hidden;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.mock-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mock-head .avatar{width:34px;height:34px;font-size:14px}
+.mock-head b{font-weight:400;display:block;line-height:16px}
+.mock-head small{font:500 10px var(--mono);color:var(--ok);text-transform:uppercase;display:flex;align-items:center;gap:5px}
+.mock-body{padding:16px;display:flex;flex-direction:column;gap:8px;min-height:250px;background:var(--bg)}
+.mock-body .bubble{max-width:82%;font-size:13px;line-height:18px}
+.mock-body .me{align-self:flex-end;background:var(--mine);color:var(--mine-ink);border-color:transparent;border-radius:18px 18px 4px 18px}
+.typing{align-self:flex-start;display:flex;gap:4px;padding:11px 14px;background:var(--theirs);border:1px solid var(--line);border-radius:18px 18px 18px 4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:bounce 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{40%{transform:translateY(-4px)}}
+.mock-foot{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.mock-foot span{flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:99px;padding:8px 14px;color:var(--ink-3);font-size:13px}
+.mock-foot b{width:36px;height:36px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.mock-foot b svg{width:16px;height:16px}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feature{padding:24px;border-radius:var(--r-xl);background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:10px;transition:transform .15s ease-out}
+.feature:hover{transform:translateY(-3px)}
+.feature .ico{width:44px;height:44px;border-radius:var(--r-md);display:grid;place-items:center;background:var(--yellow);color:var(--yellow-ink);border:1px solid var(--line)}
+.feature h3{margin:6px 0 0;font:400 18px/24px var(--body)}
+.feature p{margin:0;color:var(--ink-2)}
+.band{text-align:center;padding:48px 24px;border-radius:var(--r-xl);background:var(--accent);color:var(--accent-ink);display:flex;flex-direction:column;align-items:center;gap:14px}
+.band h2{font:400 clamp(28px,5vw,44px)/1.1 var(--display);letter-spacing:2px;margin:0}
+.band p{margin:0;opacity:.9;max-width:40ch}
+.band .btn{background:var(--yellow);color:var(--yellow-ink);padding:14px 28px;font-size:15px;margin-top:6px}
+.land-foot{text-align:center;color:var(--ink-3);font:500 11px var(--mono);letter-spacing:.4px;padding-bottom:8px}
+.back-home{position:absolute;top:16px;left:20px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:8px 14px 8px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2);font-size:13px;transition:background .1s ease-out,color .1s ease-out}
+.back-home:hover{background:var(--panel-2);color:var(--ink)}
+.back-home svg{width:16px;height:16px}
+
+/* mobile: WhatsApp/Telegram-style screens */
+@media (max-width:860px){
+  .topbar{padding:8px 14px;padding-top:max(8px,env(safe-area-inset-top))}
+  .wordmark:not(.big),.badge{display:none}
+  .wordmark.big{font-size:26px}
+  .auth-card{padding:24px}
+  .back-home{top:max(12px,env(safe-area-inset-top));left:14px}
+
+  .sidebar{width:100%;border-right:0}
+  #dashboard-view.in-chat .sidebar{display:none}
+  #dashboard-view:not(.in-chat) .chat{display:none}
+  body:has(#dashboard-view.in-chat) .topbar{display:none}
+  .back{display:grid}
+
+  .me-row .icon-btn.accent{display:none}
+  .fab{display:grid;place-items:center;position:absolute;right:20px;
+       bottom:calc(20px + env(safe-area-inset-bottom));width:56px;height:56px;
+       border-radius:18px;background:var(--yellow);color:var(--yellow-ink);
+       border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:5}
+  .fab svg{width:26px;height:26px;stroke-width:2.5}
+  .conv{padding:12px 10px}
+
+  .room-head{padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:3}
+  .feed{padding:12px}
+  .msg{max-width:85%}
+  .composer{padding:10px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));gap:8px}
+  .composer input,.input-wrap input,.search input,.plain{font-size:16px}
+  .composer input{border-radius:99px;padding:12px 18px}
+  .send{border-radius:50%}
+  .sheet{padding:24px}
+  .land{padding:28px 18px 24px;gap:48px}
+  .hero{grid-template-columns:1fr;gap:20px}
+  .hero p.lead{font-size:16px;line-height:24px}
+  .cta .btn{flex:1}
+  .mock-wrap{padding:16px 12px}
+  .band{padding:36px 20px}
+  .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 6.5C5 5.12 6.12 4 7.5 4H16.5C17.88 4 19 5.12 19 6.5V13.5C19 14.88 17.88 16 16.5 16H10L6 19.5V16H7.5C6.12 16 5 14.88 5 13.5V6.5Z" stroke="#131E11" stroke-width="2" stroke-linejoin="round"/><circle cx="9.5" cy="10" r="1.25" fill="#006A65"/><circle cx="14.5" cy="10" r="1.25" fill="#006A65"/></svg></span><span class="wordmark">NEXUSCHAT</span></div>
+  <div class="status-pill"><span id="socket-status" class="dot off"></span><span id="socket-status-text">Offline</span></div>
+  <div class="topbar-right">
+    <span id="current-user-badge" class="hidden badge"></span>
+    <button type="button" id="logout-btn" onclick="logout()" class="hidden icon-btn" title="Sign out"><i data-lucide="log-out"></i></button>
+  </div>
+</header>
+
+<div id="app-container">
+
+  <!-- LANDING -->
+  <section id="landing-view">
+    <div class="land">
+      <div class="hero">
+        <div>
+          <span class="eyebrow"><i data-lucide="zap"></i>Real-time messaging</span>
+          <h1>Talk <em>now</em>.<br>Stay in sync.</h1>
+          <p class="lead">NexusChat is a fast, friendly space for direct messages and group chats. Messages land instantly, threads stay tidy, and it feels right on any screen.</p>
+          <div class="cta">
+            <button type="button" class="btn primary" onclick="showAuth('register')"><i data-lucide="user-plus"></i>Create account</button>
+            <button type="button" class="btn soft" onclick="showAuth('login')"><i data-lucide="log-in"></i>Sign in</button>
+          </div>
+          <div class="hero-note">
+            <span><i data-lucide="check"></i>Free to join</span>
+            <span><i data-lucide="check"></i>Google sign-in</span>
+            <span><i data-lucide="check"></i>Works on mobile</span>
+          </div>
+        </div>
+        <div class="mock-wrap" aria-hidden="true">
+          <div class="mock">
+            <div class="mock-head">
+              <div class="avatar" style="background:hsl(160 70% 50% / .16);color:hsl(160 65% 35%)">M</div>
+              <div><b>Maya</b><small><span class="dot on"></span>Online</small></div>
+            </div>
+            <div class="mock-body">
+              <div class="bubble">Did you push the new design? 👀</div>
+              <div class="bubble me">Just now. Check the yellow buttons!</div>
+              <div class="bubble">Love it. Starting a group for the team ✨</div>
+              <div class="bubble me">Add me, I’m in 🚀</div>
+              <div class="typing"><i></i><i></i><i></i></div>
+            </div>
+            <div class="mock-foot"><span>Write a message…</span><b><i data-lucide="send-horizontal"></i></b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feature"><div class="ico"><i data-lucide="zap"></i></div><h3>Instant delivery</h3><p>Live connections push messages the moment they’re sent, with a fallback if the connection drops.</p></div>
+        <div class="feature"><div class="ico"><i data-lucide="users"></i></div><h3>DMs and groups</h3><p>Chat one-on-one or spin up a group, rename it and add or remove people anytime.</p></div>
+        <div class="feature"><div class="ico"><i data-lucide="smartphone"></i></div><h3>Built for mobile</h3><p>Full-screen chats, a floating new-chat button and a composer that stays put.</p></div>
+        <div class="feature"><div class="ico"><i data-lucide="shield-check"></i></div><h3>Easy sign-in</h3><p>Use email and password, or continue with Google in one tap.</p></div>
+      </div>
+
+      <div class="band">
+        <h2>Ready to chat?</h2>
+        <p>Make an account in seconds and start your first conversation.</p>
+        <button type="button" class="btn" onclick="showAuth('register')">Get started<i data-lucide="arrow-right"></i></button>
+      </div>
+      <div class="land-foot">NEXUSCHAT · BUILT FOR CONVERSATION</div>
+    </div>
+  </section>
+
+  <!-- AUTH -->
+  <section id="auth-view" class="hidden">
+    <button type="button" class="back-home" onclick="showLanding()"><i data-lucide="arrow-left"></i>Back to home</button>
+    <div class="auth-wrap">
+      <div class="auth-head">
+        <div class="auth-brand"><span class="brand-mark"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M5 6.5C5 5.12 6.12 4 7.5 4H16.5C17.88 4 19 5.12 19 6.5V13.5C19 14.88 17.88 16 16.5 16H10L6 19.5V16H7.5C6.12 16 5 14.88 5 13.5V6.5Z" stroke="#131E11" stroke-width="2" stroke-linejoin="round"/><circle cx="9.5" cy="10" r="1.25" fill="#006A65"/><circle cx="14.5" cy="10" r="1.25" fill="#006A65"/></svg></span><span class="wordmark big">NEXUSCHAT</span></div>
+        <h1 id="auth-title">Welcome back</h1>
+        <p class="muted" id="auth-sub">Sign in to jump straight back into your active threads.</p>
+      </div>
+      <div class="auth-card">
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+          <label id="username-field" class="field hidden">
+            <span class="lbl">Username</span>
+            <div class="input-wrap"><i data-lucide="at-sign"></i><input type="text" id="username" placeholder="maya_k" autocomplete="username"></div>
+          </label>
+          <label class="field">
+            <span class="lbl">Email address</span>
+            <div class="input-wrap"><i data-lucide="mail"></i><input type="email" id="email" required placeholder="maya@nexuschat.app" autocomplete="email"></div>
+          </label>
+          <div class="field">
+            <label class="lbl" for="password">Password</label>
+            <div class="input-wrap"><i data-lucide="lock"></i><input type="password" id="password" required placeholder="Enter your password" autocomplete="current-password">
+              <button type="button" class="peek" id="peek-btn" onclick="togglePassword()" aria-label="Show password"><i data-lucide="eye"></i></button></div>
+          </div>
+          <button type="submit" id="auth-submit-btn" class="btn primary wide">Sign in to NexusChat</button>
+        </form>
+        <div id="google-login-section">
+          <div class="or"><span id="or-label">OR CONTINUE WITH</span></div>
+          <button type="button" onclick="loginWithGoogle()" class="btn soft wide">
+            <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 37.96 46.98 31.8 46.98 24.55z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.15 1.45-4.9 2.3-8.17 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+            <span id="google-btn-label">Google</span>
+          </button>
+        </div>
+      </div>
+      <p class="switch muted" id="auth-switch">New to NexusChat? <button type="button" class="link" onclick="switchAuthTab('register')">Create an account</button></p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="dashboard-view" class="hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="me-row">
+        <div class="avatar" id="user-avatar-initial">U</div>
+        <div class="me-info">
+          <div id="sidebar-username" class="me-name">You</div>
+          <div class="online"><span class="dot on"></span>Online</div>
+        </div>
+        <button type="button" onclick="openNewChatModal()" class="icon-btn accent" title="New conversation"><i data-lucide="plus"></i></button>
+      </div>
+      <div class="search">
+        <i data-lucide="search"></i>
+        <input type="text" id="sidebar-search" oninput="filterConversations()" placeholder="Search conversations">
+      </div>
+      <div id="conversations-list" class="conv-list"><div class="empty-small">Loading conversations…</div></div>
+      <button type="button" class="fab" onclick="openNewChatModal()" title="New conversation"><i data-lucide="plus"></i></button>
+    </aside>
+
+    <main class="chat">
+      <div id="no-chat-selected" class="no-chat">
+        <div class="no-chat-icon"><i data-lucide="messages-square"></i></div>
+        <h2>Pick a conversation</h2>
+        <p class="muted">Choose one from the list, or start a new one with a direct message or group.</p>
+        <button type="button" class="btn primary" onclick="openNewChatModal()"><i data-lucide="plus"></i>New conversation</button>
+      </div>
+
+      <div id="active-chat-room" class="hidden room">
+        <header class="room-head">
+          <button type="button" class="icon-btn back" onclick="backToList()" title="Back"><i data-lucide="arrow-left"></i></button>
+          <div class="avatar lg" id="active-chat-icon">#</div>
+          <div class="room-meta">
+            <h3 id="active-chat-title">Conversation</h3>
+            <p id="active-chat-subtitle" class="muted">Direct message</p>
+          </div>
+          <button type="button" onclick="openChatSettingsModal()" class="icon-btn" title="Conversation settings"><i data-lucide="sliders-horizontal"></i></button>
+        </header>
+        <div id="message-feed" class="feed"></div>
+        <form id="message-form" onsubmit="handleSendMessage(event)" class="composer">
+          <input type="text" id="message-input" autocomplete="off" placeholder="Write a message…">
+          <button type="submit" class="send" title="Send"><i data-lucide="send-horizontal"></i></button>
+        </form>
+      </div>
+    </main>
+  </section>
+</div>
+
+<!-- NEW CHAT MODAL -->
+<div id="new-chat-modal" class="modal hidden" onclick="if(event.target===this)closeNewChatModal()">
+  <div class="sheet">
+    <h3>New conversation</h3>
+    <form onsubmit="handleCreateChat(event)">
+      <div class="seg">
+        <input type="radio" name="ctype" id="ct-dm" value="dm" checked onchange="setChatType('dm')"><label for="ct-dm"><i data-lucide="user"></i>Direct message</label>
+        <input type="radio" name="ctype" id="ct-group" value="group" onchange="setChatType('group')"><label for="ct-group"><i data-lucide="users"></i>Group</label>
+      </div>
+      <select id="chat-type" class="hidden" onchange="toggleGroupFields()"><option value="dm">dm</option><option value="group">group</option></select>
+      <div id="group-name-field" class="field hidden">
+        <label for="group-name">Group name</label>
+        <input type="text" id="group-name" placeholder="Weekend trip" class="plain">
+      </div>
+      <div class="field">
+        <label for="participant-ids">People (user IDs, comma separated)</label>
+        <input type="text" id="participant-ids" required placeholder="2, 3, 5" class="plain">
+      </div>
+      <div class="row-btns">
+        <button type="button" onclick="closeNewChatModal()" class="btn ghost">Cancel</button>
+        <button type="submit" class="btn primary">Start conversation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settings-modal" class="modal hidden" onclick="if(event.target===this)closeChatSettingsModal()">
+  <div class="sheet">
+    <h3>Conversation settings</h3>
+    <div id="settings-members-section" class="field">
+      <label>Members (<span id="settings-members-count">0</span>)</label>
+      <div id="settings-members-list" class="members"></div>
+    </div>
+    <div id="settings-rename-section" class="field hidden">
+      <label for="settings-group-name">Group name</label>
+      <div class="inline"><input type="text" id="settings-group-name" class="plain"><button type="button" onclick="updateGroupName()" class="btn primary sm">Rename</button></div>
+    </div>
+    <div id="settings-add-member-section" class="field hidden">
+      <label for="settings-new-member-id">Add a member by user ID</label>
+      <div class="inline"><input type="number" id="settings-new-member-id" placeholder="User ID" class="plain"><button type="button" onclick="addGroupMember()" class="btn primary sm">Add</button></div>
+    </div>
+    <div class="row-btns stack">
+      <button type="button" onclick="leaveCurrentChat()" class="btn danger wide">Leave conversation</button>
+      <button type="button" onclick="closeChatSettingsModal()" class="btn ghost wide">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"><span id="toast-icon"></span><span id="toast-message"></span></div>
+
+<script>
+lucide.createIcons();
+
+// Set this to your backend address
+const API_BASE = 'http://localhost:8000';
+
+let socket = null;
+let currentUser = null;
+let token = localStorage.getItem('token') || null;
+let conversations = [];
+let activeConversation = null;
+let authMode = 'login';
+let toastTimer = null;
+let lastMsg = null;
+
+const $ = (id) => document.getElementById(id);
+const icons = () => lucide.createIcons();
+
+window.addEventListener('DOMContentLoaded', () => {
+  handleGoogleCallback();
+  if (token) verifyTokenAndInit();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closeNewChatModal(); closeChatSettingsModal(); }
+});
+
+// ---------- Google OAuth (same flow for sign in and sign up) ----------
+function loginWithGoogle() {
+  window.location.assign(`${API_BASE}/user/google/login`);
+}
+function handleGoogleCallback() {
+  const hashParams = new URLSearchParams(window.location.hash.slice(1));
+  const oauthError = hashParams.get('oauth_error');
+  const returnedToken = hashParams.get('access_token');
+  const clean = () => window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+  if (oauthError) { showAuth('login'); showToast(decodeURIComponent(oauthError.replace(/\+/g, ' ')), 'error'); clean(); return; }
+  if (!returnedToken) return;
+  token = returnedToken;
+  localStorage.setItem('token', token);
+  clean();
+  showToast('Signed in with Google.');
+}
+
+function showToast(message, type = 'info') {
+  const toast = $('toast');
+  $('toast-message').textContent = message;
+  $('toast-icon').innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}"></i>`;
+  icons();
+  toast.classList.toggle('error', type === 'error');
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+
+// ---------- Landing / auth navigation ----------
+function showLanding() {
+  $('auth-view').classList.add('hidden');
+  $('landing-view').classList.remove('hidden');
+}
+function showAuth(mode = 'login') {
+  $('landing-view').classList.add('hidden');
+  $('auth-view').classList.remove('hidden');
+  switchAuthTab(mode);
+  $('auth-view').scrollTop = 0;
+}
+
+// ---------- Auth ----------
+function handleAuthSubmit(e) {
+  e.preventDefault();
+  return authMode === 'login' ? handleLogin(e) : handleRegister(e);
+}
+
+function switchAuthTab(tab) {
+  authMode = tab;
+  const isLogin = tab === 'login';
+  $('username-field').classList.toggle('hidden', isLogin);
+  $('username').required = !isLogin;
+  $('or-label').textContent = isLogin ? 'OR CONTINUE WITH' : 'OR SIGN UP WITH';
+  $('google-btn-label').textContent = isLogin ? 'Continue with Google' : 'Sign up with Google';
+  $('auth-submit-btn').textContent = isLogin ? 'Sign in to NexusChat' : 'Create account';
+  $('auth-title').textContent = isLogin ? 'Welcome back' : 'Create your account';
+  $('auth-sub').textContent = isLogin ? 'Sign in to jump straight back into your active threads.' : 'Pick a username and you’re ready to chat.';
+  $('password').autocomplete = isLogin ? 'current-password' : 'new-password';
+  $('password').placeholder = isLogin ? 'Enter your password' : 'Create a password';
+  $('auth-switch').innerHTML = isLogin
+    ? 'New to NexusChat? <button type="button" class="link" onclick="switchAuthTab(\'register\')">Create an account</button>'
+    : 'Already have an account? <button type="button" class="link" onclick="switchAuthTab(\'login\')">Sign in</button>';
+}
+
+function togglePassword() {
+  const p = $('password'), b = $('peek-btn');
+  const show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  b.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}"></i>`;
+  icons();
+}
+
+function setBusy(busy) {
+  const b = $('auth-submit-btn');
+  b.disabled = busy;
+  b.style.opacity = busy ? .7 : 1;
+}
+
+async function handleLogin(e) {
+  if (e) e.preventDefault();
+  const email = $('email').value;
+  const password = $('password').value;
+  setBusy(true);
+  try {
+    const res = await fetch(`${API_BASE}/user/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(parseError(data, 'Sign in failed'));
+    token = data.access_token || data.token;
+    if (!token) throw new Error('Server did not return a token');
+    localStorage.setItem('token', token);
+    showToast('Signed in.');
+    verifyTokenAndInit();
+  } catch (err) { showToast(err.message, 'error'); }
+  finally { setBusy(false); }
+}
+
+async function handleRegister(e) {
+  if (e) e.preventDefault();
+  const username = $('username').value;
+  const email = $('email').value;
+  const password = $('password').value;
+  setBusy(true);
+  try {
+    const res = await fetch(`${API_BASE}/user/register`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(parseError(data, 'Registration failed'));
+    showToast('Account created. Sign in to continue.');
+    switchAuthTab('login');
+  } catch (err) { showToast(err.message, 'error'); }
+  finally { setBusy(false); }
+}
+
+async function verifyTokenAndInit() {
+  try {
+    const res = await fetch(`${API_BASE}/user/me`, { headers: { 'Authorization': `Bearer ${token}` } });
+    if (!res.ok) throw new Error('Session expired');
+    currentUser = await res.json();
+
+    $('auth-view').classList.add('hidden');
+    $('landing-view').classList.add('hidden');
+    $('dashboard-view').classList.remove('hidden');
+    $('current-user-badge').classList.remove('hidden');
+    $('current-user-badge').textContent = `ID ${currentUser.id}`;
+    $('logout-btn').classList.remove('hidden');
+    const name = currentUser.username || currentUser.email;
+    $('sidebar-username').textContent = name;
+    const av = $('user-avatar-initial');
+    av.textContent = name[0].toUpperCase();
+    tintAvatar(av, currentUser.id);
+
+    initSocket();
+    loadConversations();
+  } catch (err) { logout(); }
+}
+
+function logout() {
+  localStorage.removeItem('token');
+  token = null; currentUser = null; conversations = []; activeConversation = null; lastMsg = null;
+
+  if (socket) { socket.removeAllListeners(); socket.disconnect(); socket = null; }
+
+  $('message-feed').innerHTML = '';
+  $('conversations-list').innerHTML = '';
+  $('sidebar-search').value = '';
+  $('active-chat-room').classList.add('hidden');
+  $('no-chat-selected').classList.remove('hidden');
+  $('dashboard-view').classList.remove('in-chat');
+  $('settings-modal').classList.add('hidden');
+  $('new-chat-modal').classList.add('hidden');
+  $('auth-form').reset();
+
+  $('auth-view').classList.add('hidden');
+  $('landing-view').classList.remove('hidden');
+  $('dashboard-view').classList.add('hidden');
+  $('current-user-badge').classList.add('hidden');
+  $('logout-btn').classList.add('hidden');
+
+  switchAuthTab('login');
+  setSocketStatus(false);
+  showToast('Signed out.');
+}
+
+// ---------- Socket.IO ----------
+function initSocket() {
+  if (socket) { socket.removeAllListeners(); socket.disconnect(); socket = null; }
+  socket = io(API_BASE, { auth: { token: token } });
+
+  socket.on('connect', () => {
+    setSocketStatus(true);
+    if (activeConversation) socket.emit('join_room', { conversation_id: activeConversation.id });
+  });
+  socket.on('disconnect', () => setSocketStatus(false));
+  socket.on('connect_error', () => setSocketStatus(false));
+  socket.on('new_message', (msg) => {
+    if (activeConversation && msg.conversation_id === activeConversation.id) {
+      appendMessageToFeed(msg);
+    } else {
+      const c = conversations.find(x => x.id === msg.conversation_id);
+      showToast(`New message in ${c ? convDisplayName(c) : '#' + msg.conversation_id}`);
+    }
+  });
+}
+
+function setSocketStatus(isConnected) {
+  $('socket-status').className = `dot ${isConnected ? 'on' : 'off'}`;
+  $('socket-status-text').textContent = isConnected ? 'Live' : 'Offline';
+}
+
+// ---------- Conversations ----------
+async function loadConversations() {
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations`, { headers: { 'Authorization': `Bearer ${token}` } });
+    if (!res.ok) throw new Error('Couldn’t load conversations');
+    conversations = await res.json();
+    renderConversations(conversations);
+    hydrateConversations();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function hydrateConversations() {
+  const snapshot = conversations;
+  const missing = snapshot.filter(c => !Array.isArray(c.participants));
+  if (missing.length === 0) return;
+  await Promise.all(missing.map(async (c) => {
+    try {
+      const res = await fetch(`${API_BASE}/chat/conversations/${c.id}`, { headers: { 'Authorization': `Bearer ${token}` } });
+      if (!res.ok) return;
+      const detail = await res.json();
+      if (Array.isArray(detail.participants)) c.participants = detail.participants;
+    } catch (_) {}
+  }));
+  if (snapshot !== conversations) return;
+  filterConversations();
+}
+
+function convDisplayName(c) {
+  if (c.is_group) return c.name || 'Unnamed group';
+  const other = (c.participants || []).find(u => pid(u) !== currentUser.id);
+  return other ? memberName(other) : `Direct chat #${c.id}`;
+}
+
+function renderConversations(list) {
+  const container = $('conversations-list');
+  if (!list || list.length === 0) {
+    container.innerHTML = `<div class="empty-small">No conversations yet.<br>Tap the + button to start one.</div>`;
+    return;
+  }
+  container.innerHTML = list.map(c => {
+    const name = convDisplayName(c);
+    const active = activeConversation && activeConversation.id === c.id;
+    return `
+      <button type="button" class="conv ${active ? 'active' : ''}" onclick="selectConversation(${c.id})">
+        <div class="avatar" style="${avatarStyle(c.id + (c.is_group ? 7 : 0))}">${c.is_group ? '<i data-lucide="users"></i>' : escapeHtml(name[0].toUpperCase())}</div>
+        <div class="conv-text">
+          <div class="conv-name">${escapeHtml(name)}</div>
+          <div class="conv-kind"><i data-lucide="${c.is_group ? 'users' : 'user'}"></i>${c.is_group ? 'Group' : 'Direct message'}</div>
+        </div>
+      </button>`;
+  }).join('');
+  icons();
+}
+
+function filterConversations() {
+  const query = $('sidebar-search').value.toLowerCase();
+  renderConversations(conversations.filter(c => convDisplayName(c).toLowerCase().includes(query)));
+}
+
+async function selectConversation(id) {
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations/${id}`, { headers: { 'Authorization': `Bearer ${token}` } });
+    if (!res.ok) throw new Error('Couldn’t open this conversation');
+    activeConversation = await res.json();
+
+    $('no-chat-selected').classList.add('hidden');
+    $('active-chat-room').classList.remove('hidden');
+    $('dashboard-view').classList.add('in-chat');
+    updateChatHeader();
+    filterConversations();
+
+    if (socket) socket.emit('join_room', { conversation_id: id });
+    loadMessages(id);
+    if (window.innerWidth > 860) $('message-input').focus();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+function backToList() {
+  $('dashboard-view').classList.remove('in-chat');
+}
+
+async function loadMessages(conversationId) {
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations/${conversationId}/messages`, { headers: { 'Authorization': `Bearer ${token}` } });
+    if (!res.ok) throw new Error('Couldn’t load message history');
+    const messages = await res.json();
+    if (!activeConversation || activeConversation.id !== conversationId) return;
+
+    const feed = $('message-feed');
+    feed.innerHTML = '';
+    lastMsg = null;
+    if (messages.length === 0) {
+      feed.innerHTML = `<div class="day" id="empty-hint">No messages yet — say hello 👋</div>`;
+    }
+    messages.forEach(msg => appendMessageToFeed(msg));
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+function appendMessageToFeed(msg) {
+  if (!currentUser) return;
+  const feed = $('message-feed');
+  const hint = $('empty-hint'); if (hint) hint.remove();
+  const isMe = msg.sender_id === currentUser.id;
+  const when = new Date(msg.created_at);
+
+  if (!lastMsg || new Date(lastMsg.created_at).toDateString() !== when.toDateString()) {
+    const d = document.createElement('div');
+    d.className = 'day';
+    d.textContent = dayLabel(when);
+    feed.appendChild(d);
+    lastMsg = null;
+  }
+
+  const cont = lastMsg && lastMsg.sender_id === msg.sender_id && (when - new Date(lastMsg.created_at)) < 5 * 60 * 1000;
+
+  const div = document.createElement('div');
+  div.className = `msg ${isMe ? 'me' : ''} ${cont ? 'cont' : ''}`;
+  div.innerHTML = `
+    <span class="who">${escapeHtml(isMe ? 'You' : getUserName(msg.sender_id))}</span>
+    <div class="bubble" title="${when.toLocaleString()}">${escapeHtml(msg.content)}</div>
+    <span class="time">${when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>`;
+  if (cont) { const prev = feed.lastElementChild; const t = prev && prev.querySelector('.time'); if (t) t.remove(); }
+  feed.appendChild(div);
+  lastMsg = msg;
+  feed.scrollTop = feed.scrollHeight;
+}
+
+function dayLabel(d) {
+  const today = new Date(); const y = new Date(); y.setDate(today.getDate() - 1);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === y.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+function parseError(data, fallback) {
+  if (!data || data.detail === undefined) return fallback;
+  const d = data.detail;
+  if (typeof d === 'string') return d;
+  if (Array.isArray(d)) return d.map(e => `${(e.loc || []).slice(1).join('.')}: ${e.msg}`).join(' | ');
+  return JSON.stringify(d);
+}
+
+// ---------- Participants ----------
+function getParticipants() {
+  return (activeConversation && Array.isArray(activeConversation.participants)) ? activeConversation.participants : [];
+}
+function pid(u) { return u.user_id !== undefined ? u.user_id : u.id; }
+function memberName(u) { return u.username || u.email || `User #${pid(u)}`; }
+function getUserName(userId) {
+  const p = getParticipants().find(u => pid(u) === userId);
+  return p ? memberName(p) : `User #${userId}`;
+}
+
+const HUES = [222, 160, 12, 280, 38, 195, 330, 100];
+function avatarStyle(id) {
+  const h = HUES[Math.abs(Number(id) || 0) % HUES.length];
+  return `background:hsl(${h} 70% 50% / .16);color:hsl(${h} 65% 45%)`;
+}
+function tintAvatar(el, id) { el.setAttribute('style', avatarStyle(id)); }
+
+function updateChatHeader() {
+  const c = activeConversation;
+  if (!c) return;
+  const members = getParticipants();
+  const title = convDisplayName({ ...c, participants: members });
+  $('active-chat-title').textContent = title;
+  $('active-chat-subtitle').textContent = c.is_group
+    ? `${members.length} members · ${members.map(memberName).join(', ')}`
+    : 'Direct message';
+  const icon = $('active-chat-icon');
+  icon.innerHTML = c.is_group ? '<i data-lucide="users"></i>' : escapeHtml(title[0].toUpperCase());
+  tintAvatar(icon, c.id + (c.is_group ? 7 : 0));
+  icons();
+}
+
+function renderMembersList() {
+  const members = getParticipants();
+  $('settings-members-count').textContent = members.length;
+  const canRemove = activeConversation && activeConversation.is_group;
+  $('settings-members-list').innerHTML = members.map(u => {
+    const isSelf = currentUser && pid(u) === currentUser.id;
+    const name = memberName(u);
+    return `
+      <div class="member">
+        <div class="avatar" style="${avatarStyle(pid(u))}">${escapeHtml(name[0].toUpperCase())}</div>
+        <div class="member-text">${escapeHtml(name)}${isSelf ? ' <span class="you">(you)</span>' : ''}
+          <small>ID ${pid(u)}${u.email ? ' · ' + escapeHtml(u.email) : ''}</small></div>
+        ${canRemove && !isSelf ? `<button type="button" class="remove" onclick="removeMember(${pid(u)})">Remove</button>` : ''}
+      </div>`;
+  }).join('') || '<div class="empty-small">No members.</div>';
+}
+
+async function removeMember(targetUserId) {
+  if (!activeConversation) return;
+  if (!confirm(`Remove ${getUserName(targetUserId)} from this conversation?`)) return;
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations/${activeConversation.id}/participants/${targetUserId}`, {
+      method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(parseError(data, 'Removal failed'));
+    showToast('Member removed.');
+    await selectConversation(activeConversation.id);
+    renderMembersList();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+function escapeHtml(text) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+  return String(text).replace(/[&<>"']/g, m => map[m]);
+}
+
+// ---------- Sending ----------
+function handleSendMessage(e) {
+  e.preventDefault();
+  const input = $('message-input');
+  const content = input.value.trim();
+  if (!content || !activeConversation) return;
+
+  if (!socket || !socket.connected) {
+    showToast('Live connection is down — sending another way.', 'error');
+    sendViaRestFallback(activeConversation.id, content);
+    input.value = '';
+    return;
+  }
+  socket.emit('send_message', { conversation_id: activeConversation.id, content }, (response) => {
+    if (response && response.error) showToast(response.error, 'error');
+  });
+  input.value = '';
+}
+
+async function sendViaRestFallback(conversationId, content) {
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations/${conversationId}/messages`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ content })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(parseError(data, 'Message not sent'));
+    appendMessageToFeed(data);
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+// ---------- New chat modal ----------
+function openNewChatModal() { $('new-chat-modal').classList.remove('hidden'); $('participant-ids').focus(); }
+function closeNewChatModal() { $('new-chat-modal').classList.add('hidden'); }
+function setChatType(type) { $('chat-type').value = type; toggleGroupFields(); }
+function toggleGroupFields() {
+  const isGroup = $('chat-type').value === 'group';
+  $('group-name-field').classList.toggle('hidden', !isGroup);
+  $('group-name').required = isGroup;
+}
+
+async function handleCreateChat(e) {
+  e.preventDefault();
+  const isGroup = $('chat-type').value === 'group';
+  const name = $('group-name').value.trim();
+  const participant_ids = $('participant-ids').value.split(',').map(id => parseInt(id.trim())).filter(id => !isNaN(id));
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ is_group: isGroup, name: isGroup ? name : null, participant_ids })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(parseError(data, 'Couldn’t start conversation'));
+    showToast('Conversation started.');
+    closeNewChatModal();
+    e.target.reset(); setChatType('dm');
+    await loadConversations();
+    selectConversation(data.id);
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+// ---------- Settings modal ----------
+function openChatSettingsModal() {
+  if (!activeConversation) return;
+  renderMembersList();
+  const isGroup = activeConversation.is_group;
+  $('settings-rename-section').classList.toggle('hidden', !isGroup);
+  $('settings-add-member-section').classList.toggle('hidden', !isGroup);
+  if (isGroup) $('settings-group-name').value = activeConversation.name || '';
+  $('settings-modal').classList.remove('hidden');
+}
+function closeChatSettingsModal() { $('settings-modal').classList.add('hidden'); }
+
+async function updateGroupName() {
+  const name = $('settings-group-name').value.trim();
+  if (!name) return;
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations/${activeConversation.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ name })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(parseError(data, 'Rename failed'));
+    showToast('Group renamed.');
+    closeChatSettingsModal();
+    await loadConversations();
+    selectConversation(activeConversation.id);
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function addGroupMember() {
+  const newUserId = $('settings-new-member-id').value;
+  if (!newUserId) return;
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations/${activeConversation.id}/participants?new_user_id=${encodeURIComponent(newUserId)}`, {
+      method: 'POST', headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(parseError(data, 'Couldn’t add member'));
+    showToast('Member added.');
+    $('settings-new-member-id').value = '';
+    await selectConversation(activeConversation.id);
+    renderMembersList();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+
+async function leaveCurrentChat() {
+  try {
+    const res = await fetch(`${API_BASE}/chat/conversations/${activeConversation.id}/leave`, {
+      method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error('Couldn’t leave conversation');
+    showToast('You left the conversation.');
+    closeChatSettingsModal();
+    $('active-chat-room').classList.add('hidden');
+    $('no-chat-selected').classList.remove('hidden');
+    $('dashboard-view').classList.remove('in-chat');
+    $('message-feed').innerHTML = '';
+    activeConversation = null; lastMsg = null;
+    loadConversations();
+  } catch (err) { showToast(err.message, 'error'); }
+}
+</script>
+</body>
+</html>

@@ -1,17 +1,22 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 from src.utils.settings import settings
+
 Base = declarative_base()
 
-engine = create_engine(url = settings.DB_CONNECTION)
+engine = create_engine(settings.DB_CONNECTION)
 
-LocalSession = sessionmaker(bind = engine)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+LocalSession = sessionmaker(bind=engine)
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
 
 def get_db():
     session = LocalSession()
-
     try:
         yield session
-    finally: 
+    finally:
         session.close()
