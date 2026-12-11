@@ -11,6 +11,7 @@ alembic
 PyJWT
 google-auth
 argon2-cffi
+pwdlib[argon2]
 
 # Socket.IO
 python-socketio
