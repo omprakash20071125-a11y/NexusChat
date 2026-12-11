@@ -12,6 +12,22 @@ PyJWT
 google-auth
 argon2-cffi
 pwdlib[argon2]
+fastapi
+uvicorn[standard]
+SQLAlchemy
+psycopg[binary]
+alembic
+PyJWT
+google-auth
+argon2-cffi
+pwdlib[argon2]
+python-socketio
+python-dotenv
+pydantic-settings
+requests
+python-multipart
+email-validator
+fastapi-mail
 
 # Socket.IO
 python-socketio
