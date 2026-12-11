@@ -17,6 +17,11 @@ uvicorn[standard]
 SQLAlchemy
 psycopg[binary]
 alembic
+fastapi
+uvicorn[standard]
+SQLAlchemy
+psycopg[binary]
+alembic
 PyJWT
 google-auth
 argon2-cffi
@@ -28,6 +33,7 @@ requests
 python-multipart
 email-validator
 fastapi-mail
+redis
 
 # Socket.IO
 python-socketio
