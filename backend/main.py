@@ -1,34 +1,49 @@
-from fastapi import FastAPI, Request
-from src.realtime.socket_server import sio  # Import sio directly
-from src.utils.db import Base, engine
-import socketio  
-from src.user.router import user_routes
+
+import socketio
 from dotenv import load_dotenv
-from contextlib import asynccontextmanager
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-import redis.asyncio as redis
-import os
-from src.realtime.socket_server import socket_app
+
+from src.utils.db import Base, engine
+from src.user.router import user_routes
 from src.chat.router import chat_routes
-from src.realtime import events
+from src.realtime.socket_server import sio
+
+# Register Socket.IO event handlers
+import src.realtime.events
+
 load_dotenv()
 
-Base.metadata.create_all(engine)
+# Create database tables
+Base.metadata.create_all(bind=engine)
 
+# FastAPI application
+api = FastAPI(title="NexusChat - Real Time Chat Application")
 
-app = FastAPI(title = "Real time chat application")
-app.add_middleware(
+api.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows all origins for local testing
+    allow_origins=[
+        "https://nexuschat-frontend.vercel.app",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-app.include_router(user_routes)
-app.include_router(chat_routes)
 
-@app.get("/")
+# Register API routers
+api.include_router(user_routes)
+api.include_router(chat_routes)
+
+
+@api.get("/")
 def health():
-    return "server is running fine"
+    return {"message": "NexusChat server is running fine!"}
 
-app = socketio.ASGIApp(sio, app)
+
+# Combine FastAPI and Socket.IO
+socket_app = socketio.ASGIApp(
+    sio,
+    other_asgi_app=api,
+)
